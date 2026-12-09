@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Site Visit Records &amp; Reports | Soledify FieldOps</title>
+    <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .sr-main { max-width: 1200px; margin: 20px auto; padding: 0 18px 48px; }
+        .filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 12px; align-items: end; }
+        .filters label { display: block; font-size: 12px; color: var(--m); margin-bottom: 4px; font-weight: 600; }
+        .visit-rec { border: 1px solid var(--b); padding: 16px; border-radius: 10px; margin-top: 12px; background: #fff; }
+        .visit-rec h3 { margin: 0 0 6px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+        .meta-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 6px 14px; font-size: 13px; margin: 8px 0; }
+        .visit-actions { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+        .answer-sec { margin-top: 14px; border: 1px solid var(--b); border-radius: 10px; overflow: hidden; }
+        .answer-sec h4 { margin: 0; padding: 9px 12px; background: #e3f1ec; color: var(--g); font-size: 14px; }
+        .answer { padding: 10px 12px; border-bottom: 1px solid var(--b); overflow-wrap: anywhere; display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+        .answer:last-child { border-bottom: 0; }
+        .photo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; margin-top: 10px; }
+        .photo-card { border: 1px solid var(--b); border-radius: 10px; padding: 10px; background: #fff; min-width: 0; font-size: 12px; }
+        .photo-card img, .photo-card video { width: 100%; height: 160px; object-fit: contain; background: #f1f5f9; border-radius: 6px; }
+        .photo-card .doc-box { height: 120px; display: grid; place-items: center; background: #eef3f0; border-radius: 6px; font-weight: 700; color: var(--g); }
+        .gps-line { margin-top: 4px; line-height: 1.4; }
+    </style>
+</head>
+<body class="auth-locked">
+<header class="hd">
+    <a href="dashboard.html">‹ Dashboard</a>
+    <b>Soledify | Site Visit Records &amp; Reports</b>
+    <div class="hd-right">
+        <button type="button" class="btn-create-hd" id="srHandoffsBtn">Quotation Handoffs</button>
+        <span id="srUserBadge" class="net"></span>
+        <button type="button" class="btn-create-hd" id="srSignOut">Sign Out</button>
+    </div>
+</header>
+
+<main class="sr-main">
+    <section class="panel" style="margin-bottom:16px">
+        <h2>Search and filter site visit records</h2>
+        <form id="filterForm" class="filters">
+            <div>
+                <label for="siteId">Site ID</label>
+                <input id="siteId" type="number" min="1" placeholder="e.g. 1">
+            </div>
+            <div>
+                <label for="searchQ">Search (code, customer, site, quote)</label>
+                <input id="searchQ" type="text" placeholder="Search...">
+            </div>
+            <div>
+                <label for="visitType">Visit type</label>
+                <select id="visitType">
+                    <option value="">All types</option>
+                    <option value="pre_installation">Pre-installation</option>
+                    <option value="post_installation">Post-installation</option>
+                    <option value="maintenance">Maintenance</option>
+                </select>
+            </div>
+            <div>
+                <label for="status">Internal Status</label>
+                <select id="status">
+                    <option value="">All statuses</option>
+                    <option>Scheduled</option>
+                    <option>In Progress</option>
+                    <option>Submitted</option>
+                    <option>Approved</option>
+                    <option>Returned</option>
+                    <option>Closed</option>
+                </select>
+            </div>
+            <div>
+                <label for="evalStatus">Pre-Install Evaluation</label>
+                <select id="evalStatus">
+                    <option value="">All evaluations</option>
+                    <option value="Not Sent">Not Sent</option>
+                    <option value="Sent">Sent</option>
+                    <option value="In Progress">In Progress</option>
+                    <option value="Accepted">Accepted</option>
+                    <option value="Rejected">Rejected</option>
+                </select>
+            </div>
+            <div>
+                <label for="fromDate">From date</label>
+                <input id="fromDate" type="date">
+            </div>
+            <div>
+                <label for="toDate">To date</label>
+                <input id="toDate" type="date">
+            </div>
+            <div><button type="submit" class="btn" style="width:100%">Search records</button></div>
+        </form>
+    </section>
+
+    <div id="message" class="alert info" role="status">Loading site visit records...</div>
+
+    <section class="panel" style="margin-bottom:16px">
+        <h2>Site visits</h2>
+        <div id="records"></div>
+    </section>
+
+    <section class="panel" id="details" hidden>
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:10px">
+            <h2 id="detailsTitle" style="margin:0">Visit details</h2>
+            <div id="detailsReportBtns" style="display:flex;gap:8px;flex-wrap:wrap"></div>
+        </div>
+        <div id="detailsSummary"></div>
+        <div id="attemptHistory" style="margin-top:14px"></div>
+        <div id="evalHistoryBox" style="margin-top:14px"></div>
+        <div id="reportVersions" style="margin-top:14px"></div>
+        <h3 style="margin-top:18px">Survey answers</h3>
+        <div id="answers"></div>
+        <h3 style="margin-top:22px">Photos, signatures, videos &amp; documents</h3>
+        <div id="files" class="photo-grid"></div>
+    </section>
+</main>
+
+<script src="js/app-core.js"></script>
+<script>
+(async function () {
+    const messageBox = document.getElementById("message");
+    const recordsBox = document.getElementById("records");
+    const detailsPanel = document.getElementById("details");
+    const TYPE_LABELS = {
+        pre_installation: "Pre-Installation",
+        post_installation: "Post-Installation",
+        maintenance: "O&M Maintenance"
+    };
+    const ORIGIN_LABELS = {
+        camera_gps: "Camera Capture GPS",
+        gallery_exif: "Gallery EXIF Metadata",
+        upload_time_gps: "Upload-time Device GPS (Capture GPS unavailable)",
+        unavailable: "Location Unavailable"
+    };
+
+    function escapeHTML(value) {
+        return String(value ?? "").replace(/[&<>"']/g, char => ({
+            "&": "&amp;", "<": "&lt;", ">": "&gt;",
+            '"': "&quot;", "'": "&#39;"
+        })[char]);
+    }
+
+    function formatDate(value) {
+        if (!value) return "—";
+        const d = new Date(value);
+        return Number.isNaN(d.getTime()) ? String(value) : d.toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" });
+    }
+
+    function showMessage(text, isError = false) {
+        messageBox.textContent = text;
+        messageBox.className = isError ? "alert err" : "alert info";
+    }
+
+    const user = await SoledifyApp.ensureAuthenticated();
+    if (!user) return;
+    document.getElementById("srUserBadge").textContent = `${user.full_name} (${user.role})`;
+    document.getElementById("srSignOut").onclick = () => SoledifyApp.logout();
+    document.getElementById("srHandoffsBtn").onclick = () => SoledifyApp.openQuotationHandoffQueueModal();
+
+    async function downloadDocxOrPdf(apiPath, fallbackName, refreshVisitId = null, refreshSiteId = null) {
+        const fileName = await SoledifyApp.downloadFile(apiPath, fallbackName);
+        showMessage(`Report generated and downloaded: ${fileName}`);
+        if (refreshVisitId && !detailsPanel.hidden) {
+            await renderReportVersions(refreshVisitId, refreshSiteId);
+        }
+    }
+
+    async function renderReportVersions(visitId, siteId) {
+        const host = document.getElementById("reportVersions");
+        if (!host) return;
+        try {
+            const [vRep, sRep] = await Promise.all([
+                SoledifyApp.apiFetch(`/api/reports?visit_id=${visitId}`),
+                siteId ? SoledifyApp.apiFetch(`/api/reports?site_id=${siteId}`) : Promise.resolve({ data: [] })
+            ]);
+            const byId = new Map();
+            for (const r of [...(vRep.data || []), ...(sRep.data || [])]) {
+                byId.set(r.report_id, r);
+            }
+            const all = [...byId.values()]
+                .sort((a, b) => new Date(b.generated_at) - new Date(a.generated_at) || b.report_id - a.report_id);
+            if (!all.length) {
+                host.innerHTML = '<p class="mu">No DOCX or PDF reports generated yet for this visit/site.</p>';
+                return;
+            }
+            host.innerHTML = `
+                <div class="answer-sec">
+                    <h4>Generated Report Versions — DOCX &amp; PDF (${all.length})</h4>
+                    ${all.map(r => `
+                        <div class="answer">
+                            <div>
+                                <strong>${escapeHTML(r.file_name)} (v${escapeHTML(r.version)} · ${escapeHTML(r.report_format.toUpperCase())}) — ${escapeHTML(r.report_type)}</strong>
+                                <div class="mu">Generated by ${escapeHTML(r.generated_by_name || "User")} on ${escapeHTML(formatDate(r.generated_at))}</div>
+                            </div>
+                            <button type="button" class="btn s sm" data-dl-report="${r.report_id}" data-dl-name="${escapeHTML(r.file_name)}">Download</button>
+                        </div>
+                    `).join("")}
+                </div>
+            `;
+            host.querySelectorAll("[data-dl-report]").forEach(b => {
+                b.onclick = () => SoledifyApp.downloadFile(`/api/reports/${b.dataset.dlReport}/download`, b.dataset.dlName);
+            });
+        } catch {
+            host.innerHTML = "";
+        }
+    }
+
+    async function loadRecords(event) {
+        if (event) event.preventDefault();
+        detailsPanel.hidden = true;
+        recordsBox.replaceChildren();
+        showMessage("Loading records from MySQL...");
+
+        const params = new URLSearchParams();
+        const fields = {
+            site_id: document.getElementById("siteId").value.trim(),
+            q: document.getElementById("searchQ").value.trim(),
+            visit_type: document.getElementById("visitType").value,
+            status: document.getElementById("status").value,
+            evaluation_status: document.getElementById("evalStatus").value,
+            from_date: document.getElementById("fromDate").value,
+            to_date: document.getElementById("toDate").value
+        };
+        for (const [k, v] of Object.entries(fields)) {
+            if (v) params.set(k, v);
+        }
+
+        try {
+            const result = await SoledifyApp.apiFetch(`/api/visits/records?${params.toString()}`);
+            showMessage(`${result.count} site visit record(s) found.`);
+
+            if (!result.count) {
+                recordsBox.innerHTML = '<p class="mu">No records match these filters.</p>';
+                return;
+            }
+
+            const canReview = user && ["coordinator", "reviewer", "admin"].includes(user.role);
+            const canTechOrCoord = user && ["technician", "coordinator", "admin"].includes(user.role);
+
+            result.data.forEach(visit => {
+                const card = document.createElement("article");
+                card.className = "visit-rec";
+                const statusClass = "s-" + visit.status.replace(/\s+/g, "");
+                const isPre = visit.visit_type === "pre_installation";
+                const evStatus = visit.evaluation_status || "Not Sent";
+                const evClass = "eval-" + evStatus.replace(/\s+/g, "");
+                const isLatestAttempt = isPre && (visit.attempt_number === visit.latest_pre_attempt);
+                const checkin = SoledifyApp.formatCheckinGpsDisplay(visit);
+
+                card.innerHTML = `
+                    <h3>
+                        <span>${escapeHTML(visit.visit_code || "VIS-" + visit.visit_id)} — ${escapeHTML(visit.project_name || "Solar Site")}</span>
+                        <span class="tag t-${escapeHTML(visit.visit_type)}">${escapeHTML(TYPE_LABELS[visit.visit_type] || visit.visit_type)}</span>
+                        ${isPre ? `<span class="att-badge">Attempt #${visit.attempt_number || 1}${visit.site_attempt_count > 1 ? ` of ${visit.site_attempt_count}` : ""}</span>` : ""}
+                        ${isPre ? `<span class="ev-badge ${evClass}">Eval: ${escapeHTML(evStatus)}</span>` : ""}
+                        ${isPre && visit.handoff_status ? `<span class="att-badge">Handoff: ${escapeHTML(visit.handoff_code ? `${visit.handoff_code} · ${visit.handoff_status}` : visit.handoff_status)}</span>` : ""}
+                        <span class="st ${statusClass}">${escapeHTML(visit.status)}</span>
+                    </h3>
+                    <div class="meta-grid">
+                        <div><b>Customer:</b> ${escapeHTML(visit.customer_name || "—")} (${escapeHTML(visit.customer_code || "—")})</div>
+                        <div><b>Contact:</b> ${escapeHTML(visit.customer_phone || "—")} ${visit.customer_email ? `· ${escapeHTML(visit.customer_email)}` : ""}</div>
+                        <div><b>Site:</b> ${escapeHTML(visit.site_code || "SITE-" + visit.site_id)} · ${escapeHTML(visit.site_address || "—")}, ${escapeHTML(visit.city || "")} ${escapeHTML(visit.state || "")}</div>
+                        <div><b>Capacity:</b> ${visit.system_capacity_kw ? `${escapeHTML(visit.system_capacity_kw)} kWp` : "—"}</div>
+                        <div><b>Technician:</b> ${escapeHTML(visit.technician_name || "—")}</div>
+                        <div><b>Scheduled:</b> ${escapeHTML(formatDate(visit.scheduled_date))}</div>
+                        <div><b>Submitted:</b> ${escapeHTML(formatDate(visit.submitted_at))}</div>
+                        <div><b>Check-in GPS:</b> ${escapeHTML(checkin)}</div>
+                    </div>
+                    ${visit.reviewer_comments ? `<p style="font-size:13px;margin-top:4px"><b>Internal Review (${escapeHTML(visit.reviewer_name || "—")}):</b> ${escapeHTML(visit.reviewer_comments)} <i>(${escapeHTML(formatDate(visit.reviewed_at))})</i></p>` : ""}
+                    ${isPre && evStatus === "Rejected" ? `<p style="font-size:13px;margin-top:4px;color:var(--er)"><b>Team 2 Rejection Reason:</b> ${escapeHTML(visit.rejection_reason || "—")} ${visit.evaluation_comments ? `· <i>${escapeHTML(visit.evaluation_comments)}</i>` : ""}</p>` : ""}
+                    ${isPre && evStatus === "Accepted" ? `<p style="font-size:13px;margin-top:4px;color:var(--ok)"><b>Team 2 Accepted:</b> ${escapeHTML(visit.external_quotation_ref || "Quotation ref pending")} ${visit.external_quotation_url ? `· <a href="${escapeHTML(visit.external_quotation_url)}" target="_blank" rel="noopener" style="text-decoration:underline">Open Quotation Document</a>` : ""}</p>` : ""}
+                    <div class="visit-actions">
+                        <button type="button" class="btn sm" data-view-id="${visit.visit_id}">View details &amp; history</button>
+                        ${canReview && visit.status === "Submitted" ? `<button type="button" class="btn sm btn-accent" data-review-id="${visit.visit_id}">Approve / Return</button>` : ""}
+                        ${isPre && visit.status === "Approved" && evStatus === "Not Sent" && canTechOrCoord ? `<button type="button" class="btn sm btn-accent" data-eval-id="${visit.visit_id}">Send for Evaluation</button>` : ""}
+                        ${isPre && ["Sent", "In Progress", "Accepted", "Rejected"].includes(evStatus) ? `<button type="button" class="btn s sm" data-eval-id="${visit.visit_id}">Evaluation &amp; History</button>` : ""}
+                        ${isPre && evStatus === "Rejected" && isLatestAttempt && canTechOrCoord ? `<button type="button" class="btn sm" data-reattempt-site="${visit.site_id}">Start New Attempt</button>` : ""}
+                        <button type="button" class="btn s sm" data-visit-docx="${visit.visit_id}">Visit DOCX</button>
+                        <button type="button" class="btn s sm" data-visit-pdf="${visit.visit_id}">Visit PDF</button>
+                        <button type="button" class="btn s sm" data-site-docx="${visit.site_id}">Site DOCX</button>
+                        <button type="button" class="btn s sm" data-site-pdf="${visit.site_id}">Site PDF</button>
+                    </div>
+                `;
+                recordsBox.appendChild(card);
+            });
+
+            recordsBox.querySelectorAll("[data-view-id]").forEach(btn => {
+                btn.onclick = () => loadVisitDetails(Number(btn.dataset.viewId));
+            });
+            recordsBox.querySelectorAll("[data-review-id]").forEach(btn => {
+                btn.onclick = () => SoledifyApp.openReviewModal(Number(btn.dataset.reviewId), () => loadRecords());
+            });
+            recordsBox.querySelectorAll("[data-eval-id]").forEach(btn => {
+                btn.onclick = () => SoledifyApp.openEvaluationModal(Number(btn.dataset.evalId), () => loadRecords());
+            });
+            recordsBox.querySelectorAll("[data-reattempt-site]").forEach(btn => {
+                btn.onclick = async () => {
+                    btn.disabled = true;
+                    try {
+                        const created = await SoledifyApp.startNewPreAttempt(Number(btn.dataset.reattemptSite));
+                        location.href = `pre-visit.html?visitId=${created.visit_id}`;
+                    } catch (err) { showMessage(err.message, true); btn.disabled = false; }
+                };
+            });
+            recordsBox.querySelectorAll("[data-visit-docx]").forEach(btn => {
+                btn.onclick = async () => { btn.disabled = true; try { await downloadDocxOrPdf(`/api/reports/visit/${btn.dataset.visitDocx}/docx`, `visit_${btn.dataset.visitDocx}.docx`); } catch (err) { showMessage(err.message, true); } btn.disabled = false; };
+            });
+            recordsBox.querySelectorAll("[data-visit-pdf]").forEach(btn => {
+                btn.onclick = async () => { btn.disabled = true; try { await downloadDocxOrPdf(`/api/reports/visit/${btn.dataset.visitPdf}/pdf`, `visit_${btn.dataset.visitPdf}.pdf`); } catch (err) { showMessage(err.message, true); } btn.disabled = false; };
+            });
+            recordsBox.querySelectorAll("[data-site-docx]").forEach(btn => {
+                btn.onclick = async () => { btn.disabled = true; try { await downloadDocxOrPdf(`/api/reports/site/${btn.dataset.siteDocx}/docx`, `site_${btn.dataset.siteDocx}_consolidated.docx`); } catch (err) { showMessage(err.message, true); } btn.disabled = false; };
+            });
+            recordsBox.querySelectorAll("[data-site-pdf]").forEach(btn => {
+                btn.onclick = async () => { btn.disabled = true; try { await downloadDocxOrPdf(`/api/reports/site/${btn.dataset.sitePdf}/pdf`, `site_${btn.dataset.sitePdf}_consolidated.pdf`); } catch (err) { showMessage(err.message, true); } btn.disabled = false; };
+            });
+        } catch (error) {
+            showMessage(`Could not load records: ${error.message}`, true);
+        }
+    }
+
+    async function loadVisitDetails(visitId) {
+        detailsPanel.hidden = false;
+        document.getElementById("detailsTitle").textContent = `Visit #${visitId} Details`;
+        document.getElementById("detailsSummary").innerHTML = "";
+        document.getElementById("attemptHistory").innerHTML = "";
+        document.getElementById("evalHistoryBox").innerHTML = "";
+        document.getElementById("answers").textContent = "Loading answers...";
+        document.getElementById("files").textContent = "Loading files...";
+        detailsPanel.scrollIntoView({ behavior: "smooth", block: "start" });
+
+        try {
+            const [visitRes, answerRes, fileRes] = await Promise.all([
+                SoledifyApp.apiFetch(`/api/visits/${visitId}`),
+                SoledifyApp.apiFetch(`/api/visits/${visitId}/answers`),
+                SoledifyApp.apiFetch(`/api/visits/${visitId}/files`)
+            ]);
+            const v = visitRes.data;
+            const isPre = v.visit_type === "pre_installation";
+            document.getElementById("detailsTitle").textContent = `${v.visit_code || "VIS-" + visitId} — ${v.project_name || "Visit Details"}`;
+
+            const reportBtns = document.getElementById("detailsReportBtns");
+            reportBtns.innerHTML = `
+                <button type="button" class="btn sm" id="dtVisitDocx">Visit DOCX</button>
+                <button type="button" class="btn sm" id="dtVisitPdf">Visit PDF</button>
+                <button type="button" class="btn s sm" id="dtSiteDocx">Site Consolidated DOCX</button>
+                <button type="button" class="btn s sm" id="dtSitePdf">Site Consolidated PDF</button>
+                ${isPre && v.status === "Approved" ? `<button type="button" class="btn btn-accent sm" id="dtEvalBtn">${v.evaluation_status === "Not Sent" ? "Send for Evaluation" : "Evaluation &amp; History"}</button>` : ""}
+            `;
+            document.getElementById("dtVisitDocx").onclick = () => downloadDocxOrPdf(`/api/reports/visit/${v.visit_id}/docx`, `visit_${v.visit_id}.docx`, v.visit_id, v.site_id);
+            document.getElementById("dtVisitPdf").onclick = () => downloadDocxOrPdf(`/api/reports/visit/${v.visit_id}/pdf`, `visit_${v.visit_id}.pdf`, v.visit_id, v.site_id);
+            document.getElementById("dtSiteDocx").onclick = () => downloadDocxOrPdf(`/api/reports/site/${v.site_id}/docx`, `site_${v.site_id}_consolidated.docx`, v.visit_id, v.site_id);
+            document.getElementById("dtSitePdf").onclick = () => downloadDocxOrPdf(`/api/reports/site/${v.site_id}/pdf`, `site_${v.site_id}_consolidated.pdf`, v.visit_id, v.site_id);
+            if (document.getElementById("dtEvalBtn")) {
+                document.getElementById("dtEvalBtn").onclick = () => SoledifyApp.openEvaluationModal(v.visit_id, () => loadVisitDetails(v.visit_id));
+            }
+
+            const checkinStr = v.checkin_latitude !== null && v.checkin_longitude !== null
+                ? `${v.checkin_location_name || "Place name unavailable"} (${v.checkin_latitude}, ${v.checkin_longitude}${v.checkin_gps_accuracy ? ` ±${v.checkin_gps_accuracy}m` : ""}) at ${formatDate(v.checkin_captured_at)}`
+                : "Not captured";
+
+            document.getElementById("detailsSummary").innerHTML = `
+                <div class="ban">
+                    <b>Customer:</b> ${escapeHTML(v.customer_name)} (${escapeHTML(v.customer_code)}) · ${escapeHTML(v.customer_phone || "—")} ${v.customer_email ? `· ${escapeHTML(v.customer_email)}` : ""}<br>
+                    <b>Site:</b> ${escapeHTML(v.site_code)} · ${escapeHTML(v.site_address)}, ${escapeHTML(v.city || "")}, ${escapeHTML(v.state || "")} ${v.system_capacity_kw ? `· ${escapeHTML(v.system_capacity_kw)} kWp` : ""}<br>
+                    <b>Check-in GPS:</b> ${escapeHTML(checkinStr)}<br>
+                    <b>Internal Status:</b> ${escapeHTML(v.status)} · <b>Technician:</b> ${escapeHTML(v.technician_name)} · <b>Submitted:</b> ${escapeHTML(formatDate(v.submitted_at))}
+                    ${isPre ? `<br><b>Attempt:</b> #${v.attempt_number || 1}${v.previous_visit_code ? ` (after rejected ${escapeHTML(v.previous_visit_code)})` : ""} · <b>Team 2 Evaluation:</b> ${escapeHTML(v.evaluation_status || "Not Sent")}` : ""}
+                    ${v.reviewer_comments ? `<br><b>Reviewer (${escapeHTML(v.reviewer_name || "—")}):</b> ${escapeHTML(v.reviewer_comments)} (${escapeHTML(formatDate(v.reviewed_at))})` : ""}
+                    ${v.rejection_reason ? `<br><span style="color:var(--er)"><b>Team 2 Rejection Reason:</b> ${escapeHTML(v.rejection_reason)}</span>` : ""}
+                    ${v.external_quotation_ref ? `<br><b>External Quotation:</b> ${escapeHTML(v.external_quotation_ref)} ${v.external_quotation_url ? `(<a href="${escapeHTML(v.external_quotation_url)}" target="_blank" rel="noopener">Open Link</a>)` : ""}` : ""}
+                </div>
+            `;
+
+            // Load Site Pre-Installation Attempts & Evaluation Event History
+            try {
+                const [attRes, evRes] = await Promise.all([
+                    SoledifyApp.apiFetch(`/api/evaluations/sites/${v.site_id}/attempts`),
+                    SoledifyApp.apiFetch(`/api/evaluations/visits/${v.visit_id}/history`)
+                ]);
+                const attempts = attRes.attempts || [];
+                if (attempts.length > 0) {
+                    document.getElementById("attemptHistory").innerHTML = `
+                        <div class="answer-sec">
+                            <h4>Site Pre-Installation Attempt History (${attempts.length} attempt(s))</h4>
+                            ${attempts.map(a => `
+                                <div class="answer">
+                                    <div>
+                                        <strong>Attempt #${a.attempt_number} — ${escapeHTML(a.visit_code)} (${escapeHTML(a.status)} / Eval: ${escapeHTML(a.evaluation_status)})</strong>
+                                        <div class="mu">Tech: ${escapeHTML(a.technician_name)} · Answers: ${a.answer_count} · Files: ${a.file_count} · Reports: ${a.report_count}</div>
+                                        ${a.rejection_reason ? `<div style="color:var(--er);font-size:12px"><b>Rejection:</b> ${escapeHTML(a.rejection_reason)}</div>` : ""}
+                                    </div>
+                                    <div style="display:flex;gap:6px">
+                                        <button type="button" class="btn s sm" data-switch-visit="${a.visit_id}">${a.visit_id === v.visit_id ? "Current" : "Inspect"}</button>
+                                    </div>
+                                </div>
+                            `).join("")}
+                        </div>
+                    `;
+                    document.querySelectorAll("[data-switch-visit]").forEach(b => {
+                        b.onclick = () => loadVisitDetails(Number(b.dataset.switchVisit));
+                    });
+                }
+
+                const events = evRes.events || [];
+                if (events.length > 0) {
+                    document.getElementById("evalHistoryBox").innerHTML = `
+                        <div class="answer-sec">
+                            <h4>Immutable Evaluation History for ${escapeHTML(v.visit_code)} (${events.length})</h4>
+                            ${events.map(ev => `
+                                <div class="answer">
+                                    <div>
+                                        <strong>${escapeHTML(ev.evaluation_status)} (${escapeHTML(ev.event_type)})</strong> · <span class="mu">${escapeHTML(ev.adapter_mode)}</span>
+                                        <div class="mu">${escapeHTML(formatDate(ev.event_at))}${ev.recorded_by_name ? ` · By ${escapeHTML(ev.recorded_by_name)}` : ""}</div>
+                                        ${ev.rejection_reason ? `<div style="color:var(--er);font-size:12px"><b>Rejection Reason:</b> ${escapeHTML(ev.rejection_reason)}</div>` : ""}
+                                        ${ev.evaluation_comments ? `<div style="font-size:12px"><b>Comments:</b> ${escapeHTML(ev.evaluation_comments)}</div>` : ""}
+                                        ${ev.external_quotation_ref ? `<div style="font-size:12px"><b>Quotation Ref:</b> ${escapeHTML(ev.external_quotation_ref)}</div>` : ""}
+                                    </div>
+                                </div>
+                            `).join("")}
+                        </div>
+                    `;
+                }
+            } catch { /* non-blocking if site has no pre-installation attempts */ }
+
+            await renderReportVersions(v.visit_id, v.site_id);
+
+            const answersBox = document.getElementById("answers");
+            answersBox.replaceChildren();
+            if (!answerRes.data.length) {
+                answersBox.textContent = "No survey answers saved.";
+            } else {
+                const bySection = new Map();
+                answerRes.data.forEach(a => {
+                    const sec = a.section_name || "General";
+                    if (!bySection.has(sec)) bySection.set(sec, []);
+                    bySection.get(sec).push(a);
+                });
+                for (const [sec, items] of bySection.entries()) {
+                    const block = document.createElement("div");
+                    block.className = "answer-sec";
+                    block.innerHTML = `<h4>${escapeHTML(sec)}</h4>` + items.map(a => `
+                        <div class="answer">
+                            <div>
+                                <strong>${escapeHTML(a.question_label || a.question_key)}</strong>
+                                <span>${escapeHTML(a.answer_value)}</span>
+                            </div>
+                        </div>
+                    `).join("");
+                    answersBox.appendChild(block);
+                }
+            }
+
+            const filesBox = document.getElementById("files");
+            filesBox.replaceChildren();
+            if (!fileRes.data.length) {
+                filesBox.textContent = "No photos, signatures, videos, or documents uploaded.";
+            } else {
+                fileRes.data.forEach(file => {
+                    const card = document.createElement("div");
+                    card.className = "photo-card";
+                    const url = SoledifyApp.mediaUrl(file.file_id);
+
+                    let mediaHtml = "";
+                    if (file.file_type === "video") {
+                        mediaHtml = `<video src="${url}" controls preload="metadata"></video>`;
+                    } else if (file.file_type === "document") {
+                        mediaHtml = `<div class="doc-box">PDF DOCUMENT</div>`;
+                    } else {
+                        mediaHtml = `<img src="${url}" alt="${escapeHTML(file.original_name)}" loading="lazy">`;
+                    }
+
+                    const origLoc = file.latitude !== null && file.longitude !== null
+                        ? `${file.location_name || "Place name unavailable"} (${Number(file.latitude).toFixed(5)}, ${Number(file.longitude).toFixed(5)})${file.gps_accuracy ? ` ±${file.gps_accuracy}m` : ""}`
+                        : "Unavailable";
+
+                    const uploadLoc = file.upload_latitude !== null && file.upload_longitude !== null
+                        ? `${file.upload_location_name || "Place name unavailable"} (${Number(file.upload_latitude).toFixed(5)}, ${Number(file.upload_longitude).toFixed(5)})${file.upload_gps_accuracy ? ` ±${file.upload_gps_accuracy}m` : ""}`
+                        : null;
+
+                    card.innerHTML = `
+                        ${mediaHtml}
+                        <div style="margin-top:8px">
+                            <a href="${url}" target="_blank" rel="noopener noreferrer" style="font-weight:700;color:var(--g)">${escapeHTML(file.original_name)}</a>
+                            <div class="mu">${escapeHTML(file.file_type.toUpperCase())} · ${escapeHTML(file.description || file.field_key || "General")}</div>
+                            <div class="gps-line"><b>Source:</b> ${escapeHTML(file.location_source)} · <b>Origin:</b> ${escapeHTML(ORIGIN_LABELS[file.location_origin] || file.location_origin)}</div>
+                            <div class="gps-line"><b>Capture GPS:</b> ${escapeHTML(origLoc)}</div>
+                            ${uploadLoc ? `<div class="gps-line" style="color:#9a5b00"><b>Upload-time Device GPS:</b> ${escapeHTML(uploadLoc)}</div>` : ""}
+                            <div class="gps-line"><b>Captured:</b> ${escapeHTML(formatDate(file.captured_at || file.uploaded_at))}</div>
+                        </div>
+                    `;
+                    filesBox.appendChild(card);
+                });
+            }
+        } catch (error) {
+            document.getElementById("answers").textContent = `Unable to load visit details: ${error.message}`;
+            document.getElementById("files").replaceChildren();
+        }
+    }
+
+    document.getElementById("filterForm").addEventListener("submit", loadRecords);
+    await loadRecords();
+
+    const visitIdQuery = Number(new URLSearchParams(location.search).get("visitId"));
+    if (Number.isSafeInteger(visitIdQuery) && visitIdQuery > 0) {
+        loadVisitDetails(visitIdQuery);
+    }
+})();
+</script>
+</body>
+</html>

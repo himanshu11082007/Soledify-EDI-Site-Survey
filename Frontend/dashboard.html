@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Soledify FieldOps - Technician Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body class="auth-locked">
+<div class="app">
+  <nav class="side" id="side"></nav>
+  <main class="main">
+    <input id="q" class="search" placeholder="Search by Customer ID, Visit ID, name, site, or city" aria-label="Search visits">
+    <section class="hero" id="hero"></section>
+    <div id="dashMsg"></div>
+    <div class="kpis" id="kpis"></div>
+    <div class="eval-summary" id="evalKpis"></div>
+    <div class="grid">
+      <section class="panel">
+        <h2>Site visits</h2>
+        <div class="filters-bar">
+          <div><label for="fromDate">From scheduled date</label><input id="fromDate" type="date"></div>
+          <div><label for="toDate">To scheduled date</label><input id="toDate" type="date"></div>
+          <div>
+            <label for="evalFilter">Pre-Install Evaluation</label>
+            <select id="evalFilter">
+              <option value="all">All evaluation states</option>
+              <option value="Not Sent">Not Sent</option>
+              <option value="Sent">Sent</option>
+              <option value="In Progress">In Progress</option>
+              <option value="Accepted">Accepted</option>
+              <option value="Rejected">Rejected</option>
+            </select>
+          </div>
+          <div style="flex:0 0 auto"><button type="button" class="btn s sm" id="clearDates">Clear filters</button></div>
+        </div>
+        <div class="chips" id="chips"></div>
+        <div id="list"></div>
+      </section>
+      <aside class="panel"><h2>Visit status</h2><div id="donut"></div></aside>
+    </div>
+    <section class="panel" id="techAssignedSitesSection" hidden style="margin-top:16px"></section>
+    <section class="panel admin-users-panel" id="coordMgmtSection" hidden style="margin-top:16px"></section>
+    <section class="panel admin-users-panel" id="adminUsersSection" hidden style="margin-top:16px"></section>
+  </main>
+</div>
+<script src="js/app-core.js"></script>
+<script src="js/form-handler.js"></script>
+<script>dash()</script>
+</body>
+</html>
